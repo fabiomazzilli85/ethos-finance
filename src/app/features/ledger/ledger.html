@@ -1,0 +1,142 @@
+<div class="max-w-280 mx-auto px-gutter md:px-xl py-xl flex flex-col gap-xl">
+  <!-- Header -->
+  <header class="flex flex-col md:flex-row md:justify-between md:items-end gap-md">
+    <div>
+      <h1 class="text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">Ledger</h1>
+      <p class="text-body-md text-on-surface-variant mt-1 max-w-128">
+        Rivedi e gestisci i flussi finanziari quotidiani. Classifica ogni voce per una reportistica accurata.
+      </p>
+    </div>
+    <button
+      (click)="ui.openAddTransaction()"
+      type="button"
+      class="inline-flex items-center justify-center space-x-sm bg-primary text-on-primary text-label-sm px-lg py-2.5 rounded-lg hover:bg-surface-tint transition-colors shadow-sm self-start"
+    >
+      <span class="material-symbols-outlined text-[18px]">add</span>
+      <span>Aggiungi Voce</span>
+    </button>
+  </header>
+
+  <!-- Summary KPIs -->
+  <section class="grid grid-cols-1 md:grid-cols-3 gap-md">
+    <div class="bg-surface p-lg rounded-xl border border-outline-variant flex flex-col justify-between h-32">
+      <span class="text-label-sm text-on-surface-variant uppercase tracking-wider">Entrate (Mese)</span>
+      <div class="text-data-tabular text-2xl text-secondary">{{ inflowsMtd() | currency: 'EUR' }}</div>
+    </div>
+    <div class="bg-surface p-lg rounded-xl border border-outline-variant flex flex-col justify-between h-32">
+      <span class="text-label-sm text-on-surface-variant uppercase tracking-wider">Uscite (Mese)</span>
+      <div class="text-data-tabular text-2xl text-on-surface">{{ outflowsMtd() | currency: 'EUR' }}</div>
+    </div>
+    <div class="bg-surface-container-low p-lg rounded-xl border border-outline-variant flex flex-col justify-between h-32 relative overflow-hidden">
+      <div class="relative z-10">
+        <span class="text-label-sm text-on-surface-variant uppercase tracking-wider">Posizione Netta</span>
+        <div class="text-data-tabular text-2xl text-primary font-medium mt-sm">{{ netPosition() | currency: 'EUR' }}</div>
+      </div>
+      <div class="absolute -bottom-4 -right-4 w-32 h-32 bg-secondary-container opacity-20 rounded-full blur-2xl pointer-events-none"></div>
+    </div>
+  </section>
+
+  <!-- Transaction Table -->
+  <section class="min-w-0 bg-surface border border-outline-variant rounded-xl overflow-hidden flex flex-col shadow-[0_2px_8px_rgba(0,0,0,0.02)]">
+    <!-- Controls -->
+    <div class="px-md py-3 border-b border-outline-variant flex flex-col sm:flex-row gap-sm sm:items-center sm:justify-between bg-surface-container-lowest">
+      <div class="relative w-full sm:w-64">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+        <input
+          [ngModel]="searchTerm()"
+          (ngModelChange)="onSearchChange($event)"
+          type="text"
+          placeholder="Cerca voci..."
+          class="w-full bg-surface-container-low border-none rounded-md py-sm pl-10 pr-sm text-body-md focus:ring-1 focus:ring-outline-variant transition-shadow placeholder:text-on-surface-variant"
+        />
+      </div>
+      <select
+        [ngModel]="categoryFilter()"
+        (ngModelChange)="onCategoryFilterChange($event)"
+        class="bg-surface-container-low border-none rounded-md py-sm px-sm text-body-md text-on-surface-variant focus:ring-1 focus:ring-outline-variant cursor-pointer w-full sm:w-auto"
+      >
+        @for (opt of categoryOptions; track opt.value) {
+          <option [value]="opt.value">{{ opt.label }}</option>
+        }
+      </select>
+    </div>
+
+    <!-- Table -->
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse whitespace-nowrap min-w-[720px]">
+        <thead>
+          <tr class="bg-surface-container-low border-b border-outline-variant">
+            <th class="px-md py-3 text-label-sm text-on-surface-variant font-medium tracking-wider w-32">Data</th>
+            <th class="px-md py-3 text-label-sm text-on-surface-variant font-medium tracking-wider">Descrizione</th>
+            <th class="px-md py-3 text-label-sm text-on-surface-variant font-medium tracking-wider w-52">Classificazione</th>
+            <th class="px-md py-3 text-label-sm text-on-surface-variant font-medium tracking-wider text-right w-32">Importo</th>
+            <th class="px-md py-3 text-label-sm text-on-surface-variant font-medium tracking-wider w-12 text-center"></th>
+          </tr>
+        </thead>
+        <tbody class="text-data-tabular text-on-surface divide-y divide-outline-variant">
+          @for (t of pagedTransactions(); track t.id) {
+            <tr class="hover:bg-surface-container-lowest transition-colors group h-14">
+              <td class="px-md py-sm text-on-surface-variant">{{ t.date | date: 'd MMM y' }}</td>
+              <td class="px-md py-sm truncate max-w-55 text-body-md">{{ t.description }}</td>
+              <td class="px-md py-sm">
+                <app-category-badge [category]="t.category" />
+              </td>
+              <td class="px-md py-sm text-right" [class]="t.type === 'income' ? 'text-secondary' : 'text-on-surface'">
+                {{ t.type === 'income' ? '+' : '-' }}{{ t.amount | currency: 'EUR' }}
+              </td>
+              <td class="px-md py-sm text-center">
+                <button
+                  (click)="remove(t.id)"
+                  type="button"
+                  class="opacity-0 group-hover:opacity-100 text-on-surface-variant hover:text-error transition-opacity"
+                  aria-label="Elimina transazione"
+                >
+                  <span class="material-symbols-outlined text-[18px]">delete</span>
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="px-md py-xl text-center text-body-md text-on-surface-variant">
+                Nessuna transazione corrisponde ai filtri selezionati.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="p-md border-t border-outline-variant bg-surface flex flex-col sm:flex-row gap-sm justify-between items-center text-label-sm text-on-surface-variant">
+      <span>{{ rangeLabel() }}</span>
+      <div class="flex space-x-1">
+        <button
+          (click)="goToPage(currentPage() - 1)"
+          [disabled]="currentPage() <= 1"
+          type="button"
+          class="px-sm py-1 border border-outline-variant rounded-sm hover:bg-surface-container transition-colors disabled:opacity-50"
+        >
+          &lt;
+        </button>
+        @for (page of pageNumbers(); track page) {
+          <button
+            (click)="goToPage(page)"
+            type="button"
+            class="px-sm py-1 border rounded-sm hover:bg-surface-container transition-colors"
+            [class]="currentPage() === page ? 'border-outline-variant bg-surface-container-low font-medium' : 'border-transparent'"
+          >
+            {{ page }}
+          </button>
+        }
+        <button
+          (click)="goToPage(currentPage() + 1)"
+          [disabled]="currentPage() >= totalPages()"
+          type="button"
+          class="px-sm py-1 border border-outline-variant rounded-sm hover:bg-surface-container transition-colors disabled:opacity-50"
+        >
+          &gt;
+        </button>
+      </div>
+    </div>
+  </section>
+</div>

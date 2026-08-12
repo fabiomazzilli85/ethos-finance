@@ -1,0 +1,107 @@
+<div class="max-w-280 mx-auto px-gutter md:px-xl py-gutter md:py-xl">
+  <header class="mb-xl flex flex-col sm:flex-row sm:justify-between sm:items-end gap-md">
+    <div>
+      <h2 class="text-headline-lg-mobile md:text-headline-lg text-on-surface mb-1">Analisi</h2>
+      <p class="text-body-md text-on-surface-variant">Panoramica completa dei tuoi flussi finanziari.</p>
+    </div>
+    <div class="flex items-center gap-md">
+      <select
+        [value]="selectedPeriod()"
+        (change)="selectedPeriod.set($any($event.target).value)"
+        class="bg-surface-container-low border border-outline-variant rounded text-body-md px-md py-sm text-on-surface focus:border-primary focus:ring-0 cursor-pointer"
+      >
+        @for (opt of periodOptions; track opt.key) {
+          <option [value]="opt.key">{{ opt.label }}</option>
+        }
+      </select>
+      <button
+        (click)="exportCsv()"
+        type="button"
+        class="flex items-center px-md py-sm border border-outline-variant rounded text-body-md text-on-surface hover:bg-surface-container-low transition-colors"
+      >
+        <span class="material-symbols-outlined mr-sm text-[18px]">download</span>
+        Esporta
+      </button>
+    </div>
+  </header>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter md:gap-lg">
+    <!-- Spending Structure -->
+    <section class="lg:col-span-8 bg-surface-container-lowest border border-outline-variant rounded p-md md:p-lg flex flex-col min-h-96">
+      <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-sm mb-lg pb-sm border-b border-surface-container">
+        <h3 class="text-headline-md text-on-surface">Struttura della Spesa</h3>
+        <div class="flex space-x-sm">
+          <button
+            (click)="toggleGroup('fixed')"
+            type="button"
+            class="flex items-center gap-xs px-sm py-1 border rounded text-label-sm uppercase transition-colors"
+            [class]="activeGroup() === 'fixed' ? 'border-primary text-primary bg-surface-container-low' : 'border-outline-variant text-on-surface-variant'"
+          >
+            <span class="w-2 h-2 rounded-full bg-chart-fixed"></span>
+            Fisse
+          </button>
+          <button
+            (click)="toggleGroup('variable')"
+            type="button"
+            class="flex items-center gap-xs px-sm py-1 border rounded text-label-sm uppercase transition-colors"
+            [class]="activeGroup() === 'variable' ? 'border-primary text-primary bg-surface-container-low' : 'border-outline-variant text-on-surface-variant'"
+          >
+            <span class="w-2 h-2 rounded-full bg-chart-variable"></span>
+            Variabili
+          </button>
+          <button
+            (click)="toggleGroup('cash')"
+            type="button"
+            class="flex items-center gap-xs px-sm py-1 border rounded text-label-sm uppercase transition-colors"
+            [class]="activeGroup() === 'cash' ? 'border-primary text-primary bg-surface-container-low' : 'border-outline-variant text-on-surface-variant'"
+          >
+            <span class="w-2 h-2 rounded-full bg-chart-cash"></span>
+            Contanti
+          </button>
+        </div>
+      </div>
+
+      @if (chartData().length > 0) {
+        <app-stacked-bar-chart [data]="chartData()" [activeGroup]="activeGroup()" />
+      } @else {
+        <div class="flex-1 flex items-center justify-center text-body-md text-on-surface-variant">
+          Nessuna transazione nel periodo selezionato.
+        </div>
+      }
+    </section>
+
+    <!-- Secondary Panel -->
+    <section class="lg:col-span-4 flex flex-col gap-gutter md:gap-lg">
+      <!-- Avg Monthly Spend -->
+      <div class="bg-primary text-on-primary rounded p-lg flex flex-col justify-between flex-1">
+        <div>
+          <h4 class="text-label-sm text-primary-fixed-dim uppercase tracking-wider mb-sm">Spesa Media Mensile</h4>
+          <div class="text-headline-lg">{{ avgMonthlySpend() | currency: 'EUR' }}</div>
+        </div>
+        <div class="mt-xl">
+          @if (avgSpendDelta(); as delta) {
+            <div class="flex items-center" [class]="delta <= 0 ? 'text-secondary-fixed' : 'text-tertiary-fixed'">
+              <span class="material-symbols-outlined mr-xs text-[18px]">{{ delta <= 0 ? 'trending_down' : 'trending_up' }}</span>
+              <span class="text-body-md">{{ delta > 0 ? '+' : '' }}{{ delta | number: '1.1-1' }}% vs periodo precedente</span>
+            </div>
+          }
+          <p class="text-body-md text-primary-fixed-dim mt-1 text-sm">Basata sui mesi con transazioni nel periodo.</p>
+        </div>
+      </div>
+
+      <!-- Savings Rate -->
+      <div class="bg-surface-container-lowest border border-outline-variant rounded p-lg flex flex-col flex-1">
+        <h4 class="text-label-sm text-on-surface-variant uppercase tracking-wider mb-lg pb-sm border-b border-surface-container">Tasso di Risparmio</h4>
+        @if (quarterlyPoints().length > 0) {
+          <app-line-chart [points]="quarterlyPoints()" />
+        } @else {
+          <div class="flex-1 flex items-center justify-center text-body-md text-on-surface-variant">Nessun dato disponibile.</div>
+        }
+        <div class="mt-md text-right">
+          <span class="text-headline-md text-on-surface">{{ ytdSavingsRate() }}%</span>
+          <span class="text-body-md text-on-surface-variant ml-1">YTD</span>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>

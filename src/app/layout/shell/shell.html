@@ -1,0 +1,92 @@
+<div class="min-h-screen bg-background text-on-background font-sans antialiased flex flex-col md:flex-row">
+  <!-- Mobile top nav -->
+  <header
+    class="md:hidden fixed top-0 inset-x-0 z-50 h-16 bg-surface border-b border-outline-variant flex items-center justify-between px-gutter"
+  >
+    <div class="flex items-center space-x-sm">
+      <app-brand-mark [size]="32" />
+      <span class="text-headline-md font-semibold text-primary">Ethos Finance</span>
+    </div>
+    <div class="flex items-center space-x-xs text-on-surface-variant">
+      <button class="p-sm rounded-full hover:bg-surface-container transition-colors" type="button" aria-label="Notifiche">
+        <span class="material-symbols-outlined text-[20px]">notifications</span>
+      </button>
+      <button class="p-sm rounded-full hover:bg-surface-container transition-colors" type="button" aria-label="Cerca">
+        <span class="material-symbols-outlined text-[20px]">search</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Desktop sidebar -->
+  <nav
+    class="hidden md:flex flex-col fixed left-0 top-0 h-full w-64 z-40 bg-surface border-r border-outline-variant py-xl px-md space-y-md"
+  >
+    <div class="mb-xl px-sm flex items-center space-x-md">
+      <app-brand-mark [size]="40" />
+      <div>
+        <h1 class="text-headline-md font-semibold text-primary leading-tight">Ethos Finance</h1>
+        <p class="text-label-sm text-on-surface-variant">Tracciamento di Livello Istituzionale</p>
+      </div>
+    </div>
+
+    <div class="flex-1 space-y-sm">
+      @for (item of navItems; track item.path) {
+        <a
+          [routerLink]="item.path"
+          routerLinkActive="text-primary font-semibold border-r-4 border-primary bg-surface-container-low"
+          [routerLinkActiveOptions]="{ exact: false }"
+          class="flex items-center space-x-md px-md py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-all transform active:scale-95"
+        >
+          <span class="material-symbols-outlined">{{ item.icon }}</span>
+          <span class="text-body-md">{{ item.label }}</span>
+        </a>
+      }
+    </div>
+
+    <div class="pt-xl border-t border-outline-variant space-y-sm">
+      <button
+        (click)="ui.openAddTransaction()"
+        type="button"
+        class="w-full bg-primary text-on-primary py-sm px-lg rounded-lg text-body-md font-medium hover:bg-surface-tint transition-colors active:scale-95 transform mb-md"
+      >
+        Aggiungi Transazione
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main content -->
+  <main class="flex-1 min-w-0 w-full pt-16 md:pt-0 md:ml-64 pb-20 md:pb-0 min-h-screen flex flex-col">
+    <div class="flex-1 min-w-0">
+      <router-outlet></router-outlet>
+    </div>
+
+    <footer class="max-w-280 mx-auto px-gutter md:px-xl py-lg text-center text-label-sm text-on-surface-variant">
+      Ethos Finance - Sviluppo Web
+      <a
+        href="https://fabiomazzilli.com"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-primary underline underline-offset-2 decoration-outline-variant hover:decoration-primary transition-colors"
+      >Fabio Mazzilli</a>
+    </footer>
+  </main>
+
+  <!-- Mobile bottom nav -->
+  <nav
+    class="md:hidden fixed bottom-0 inset-x-0 z-50 h-16 bg-surface border-t border-outline-variant flex items-stretch justify-around"
+  >
+    @for (item of navItems; track item.path) {
+      <a
+        [routerLink]="item.path"
+        routerLinkActive="text-primary"
+        [routerLinkActiveOptions]="{ exact: false }"
+        class="flex flex-col items-center justify-center w-full h-full text-on-surface-variant"
+      >
+        <span class="material-symbols-outlined mb-xs text-[22px]">{{ item.icon }}</span>
+        <span class="text-label-sm">{{ item.label }}</span>
+      </a>
+    }
+  </nav>
+
+  <app-add-transaction-modal />
+</div>

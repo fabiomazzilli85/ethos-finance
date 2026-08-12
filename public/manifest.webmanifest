@@ -1,0 +1,29 @@
+{
+  "name": "Ethos Finance",
+  "short_name": "Ethos Finance",
+  "description": "Gestisci entrate, uscite, categorie di spesa e obiettivi di risparmio in un unico posto.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "lang": "it-IT",
+  "background_color": "#f8f9fa",
+  "theme_color": "#000101",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+<div class="max-w-280 mx-auto px-gutter md:px-lg py-xl">
+  <header class="mb-xl">
+    <h2 class="text-headline-lg-mobile md:text-headline-lg text-on-surface">Panoramica</h2>
+    <p class="text-body-md text-on-surface-variant mt-1">Il tuo quadro finanziario a colpo d'occhio.</p>
+  </header>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-lg">
+    <!-- Savings Rate Card -->
+    <div class="lg:col-span-2 bg-surface-container-lowest border border-outline-variant rounded-xl p-lg flex flex-col justify-between">
+      <div>
+        <h3 class="text-headline-md text-on-surface border-b border-outline-variant pb-sm mb-md">Tasso di Risparmio</h3>
+        <p class="text-body-md text-on-surface-variant mb-lg">Performance del risparmio mensile</p>
+      </div>
+      <div class="flex-1 flex items-center justify-center py-xl">
+        <app-circular-gauge [percent]="rate()" [onTrack]="onTrack()" />
+      </div>
+      <div class="flex justify-between items-center mt-md pt-md border-t border-outline-variant">
+        <div class="flex items-center gap-sm">
+          <span class="text-label-sm text-on-surface-variant uppercase tracking-widest">Target:</span>
+          @if (editingTarget()) {
+            <input
+              type="number"
+              min="0"
+              max="100"
+              [value]="targetService.target()"
+              (blur)="saveTarget($event)"
+              (keydown.enter)="saveTarget($event)"
+              class="w-16 border border-outline-variant rounded-sm px-xs py-0.5 text-label-sm"
+            />
+          } @else {
+            <button
+              (click)="editingTarget.set(true)"
+              type="button"
+              class="text-label-sm text-on-surface-variant uppercase tracking-widest underline decoration-dotted underline-offset-2 hover:text-primary transition-colors"
+            >
+              {{ targetService.target() }}%
+            </button>
+          }
+        </div>
+        <span
+          class="text-label-sm font-medium flex items-center"
+          [class]="onTrack() ? 'text-secondary' : 'text-on-tertiary-container'"
+        >
+          <span class="material-symbols-outlined text-[16px] mr-xs">{{ onTrack() ? 'trending_up' : 'trending_down' }}</span>
+          {{ onTrack() ? 'In Linea' : 'Fuori Target' }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="space-y-lg flex flex-col">
+      <app-kpi-card
+        label="Entrate Totali"
+        [value]="currentIncome()"
+        icon="account_balance_wallet"
+        [deltaLabel]="incomeDeltaLabel()"
+        [deltaUp]="incomeDeltaUp()"
+        [deltaGood]="incomeDeltaUp()"
+      />
+      <app-kpi-card
+        label="Uscite Totali"
+        [value]="currentExpenses()"
+        icon="credit_card"
+        [deltaLabel]="expensesDeltaLabel()"
+        [deltaUp]="expensesDeltaUp()"
+        [deltaGood]="expensesDeltaGood()"
+      />
+    </div>
+
+    <!-- Recent Transactions -->
+    <div class="lg:col-span-3 bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden mt-md">
+      <div class="p-md border-b border-outline-variant flex justify-between items-center bg-surface">
+        <h3 class="text-headline-md text-on-surface">Transazioni Recenti</h3>
+        <a routerLink="/transazioni" class="text-label-sm text-on-surface-variant hover:text-primary transition-colors">Vedi Tutte</a>
+      </div>
+      <ul class="divide-y divide-outline-variant">
+        @for (t of recentTransactions(); track t.id) {
+          <app-transaction-list-item [transaction]="t" />
+        }
+      </ul>
+    </div>
+  </div>
+</div>

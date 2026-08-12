@@ -1,0 +1,115 @@
+@if (ui.isAddTransactionOpen()) {
+  <div
+    class="fixed inset-0 bg-primary/20 backdrop-blur-sm z-100 flex items-center justify-center p-md"
+    (click)="close()"
+  >
+    <div
+      class="bg-surface w-full max-w-128 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-outline-variant flex flex-col max-h-[90vh] overflow-hidden"
+      (click)="$event.stopPropagation()"
+    >
+      <!-- Header -->
+      <div class="px-lg py-md border-b border-outline-variant flex justify-between items-center bg-surface-container-lowest">
+        <h3 class="text-headline-md text-primary font-medium">Registra Transazione</h3>
+        <button
+          (click)="close()"
+          type="button"
+          class="text-on-surface-variant hover:text-primary p-xs rounded-full hover:bg-surface-container transition-colors"
+          aria-label="Chiudi"
+        >
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <!-- Body -->
+      <form [formGroup]="form" (ngSubmit)="save()" class="p-lg overflow-y-auto">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+          <div class="flex flex-col space-y-xs md:col-span-2">
+            <label class="text-label-sm text-on-surface-variant" for="tx-date">Data Transazione</label>
+            <input
+              id="tx-date"
+              formControlName="date"
+              type="date"
+              required
+              class="bg-surface-container-low border border-outline-variant rounded-md px-md py-2.5 text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-shadow"
+            />
+          </div>
+
+          <div class="flex flex-col space-y-xs md:col-span-2">
+            <label class="text-label-sm text-on-surface-variant" for="tx-desc">Descrizione</label>
+            <input
+              id="tx-desc"
+              formControlName="description"
+              type="text"
+              required
+              placeholder="es. Affitto Mensile"
+              class="bg-surface-container-low border border-outline-variant rounded-md px-md py-2.5 text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-shadow placeholder:text-outline"
+            />
+          </div>
+
+          <div class="flex flex-col space-y-xs">
+            <label class="text-label-sm text-on-surface-variant" for="tx-amount">Importo (€)</label>
+            <input
+              id="tx-amount"
+              formControlName="amount"
+              type="number"
+              step="0.01"
+              min="0.01"
+              required
+              placeholder="0.00"
+              class="bg-surface-container-low border border-outline-variant rounded-md px-md py-2.5 text-data-tabular text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-shadow placeholder:text-outline"
+            />
+          </div>
+
+          <div class="flex flex-col space-y-xs">
+            <label class="text-label-sm text-on-surface-variant" for="tx-type">Tipo</label>
+            <select
+              id="tx-type"
+              formControlName="type"
+              class="bg-surface-container-low border border-outline-variant rounded-md px-md py-2.5 text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-shadow cursor-pointer"
+            >
+              <option value="expense">Uscita</option>
+              <option value="income">Entrata</option>
+            </select>
+          </div>
+
+          @if (isExpense) {
+            <div class="flex flex-col space-y-xs md:col-span-2 pt-sm">
+              <label class="text-label-sm text-on-surface-variant" for="tx-class">Classificazione</label>
+              <select
+                id="tx-class"
+                formControlName="classification"
+                class="bg-surface border border-outline-variant rounded-md px-md py-3 text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-shadow cursor-pointer shadow-sm"
+              >
+                <option [ngValue]="null" disabled>Seleziona una classificazione...</option>
+                <option value="spese_fisse">Spese Fisse</option>
+                <option value="spese_variabili">Spese Variabili</option>
+                <option value="prelievo">Prelievo e Piccole Spese - Contanti</option>
+              </select>
+              <p class="text-body-md text-on-surface-variant text-xs mt-xs">
+                Classifica correttamente per una reportistica accurata.
+              </p>
+            </div>
+          }
+        </div>
+      </form>
+
+      <!-- Footer -->
+      <div class="px-lg py-md border-t border-outline-variant bg-surface-container-lowest flex justify-end space-x-md">
+        <button
+          (click)="close()"
+          type="button"
+          class="px-lg py-2.5 border border-outline-variant rounded-lg text-label-sm text-on-surface hover:bg-surface-container-low transition-colors"
+        >
+          Annulla
+        </button>
+        <button
+          (click)="save()"
+          type="button"
+          class="px-lg py-2.5 bg-primary text-on-primary rounded-lg text-label-sm hover:bg-surface-tint transition-colors shadow-sm"
+        >
+          Salva
+        </button>
+      </div>
+    </div>
+  </div>
+}
